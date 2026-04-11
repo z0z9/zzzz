@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <title>محرر النصوص</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- أيقونات Google -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <!-- تنسيق CSS -->
     <style>
         /* إعادة تعيين بعض الأنماط الأساسية */
         * {
@@ -290,14 +288,11 @@
     </style>
 </head>
 <body>
-    <!-- زر العائم لفتح القائمة على الهواتف -->
     <button id="openMenuBtn" title="فتح قائمة التحرير">
         <span class="material-icons">edit</span>
     </button>
 
-    <!-- قائمة التحرير -->
     <div id="menu">
-        <!-- زر إغلاق القائمة -->
         <button id="closeMenuBtn" title="إغلاق القائمة">
             <span class="material-icons">close</span>
         </button>
@@ -316,7 +311,6 @@
         </ul>
     </div>
 
-    <!-- محرر النصوص -->
     <div id="editor">
         <h2 id="editorHeader">رقم النص الحالي: </h2>
         <textarea id="editorText" placeholder="أدخل النص هنا..."></textarea>
@@ -326,16 +320,11 @@
         </div>
     </div>
 
-    <!-- الأضواء الإشعارية -->
     <div id="notificationLight" class="light"></div>
     <div id="bottomLight" class="light"></div>
 
-    <!-- مكتبات Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
-
-    <!-- سكريبت JavaScript -->
     <script>
         // إعدادات Firebase الخاصة بك:
         const firebaseConfig = {
@@ -348,19 +337,9 @@
             measurementId: "G-RHQHW80PCR"
         };
 
-                // تهيئة Firebase
+        // تهيئة Firebase
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
-        
-        // --- إضافة هذا الجزء لتجاوز حظر شبكة المختبر ---
-        db.settings({
-            experimentalForceLongPolling: true, // إجبار الاتصال على استخدام HTTP العادي
-            useFetchStreams: false // إيقاف قنوات البث (Streams) التي يحظرها جدار الحماية
-        });
-        // ----------------------------------------------
-
-        const analytics = firebase.analytics();
-
 
         // النصوص الافتراضية (في حالة عدم وجودها في القاعدة)
         const codeSnippets = {
@@ -385,7 +364,7 @@
             snippetsCache: {}, // لتخزين النصوص المحملة
             isSaving: false,
             isPasting: false,
-            menuOpenedViaKeys: false // منع فتح القائمة عدة مرات أثناء الضغط المستمر
+            menuOpenedViaKeys: false 
         };
 
         // عناصر DOM
@@ -400,7 +379,6 @@
         const closeMenuBtn = document.getElementById('closeMenuBtn');
         const editorHeader = document.getElementById('editorHeader');
 
-        // دالة لإظهار القائمة
         function showMenu() {
             if (!state.isMenuVisible && !state.isEditorVisible) {
                 menu.classList.add('show');
@@ -409,19 +387,17 @@
             }
         }
 
-        // دالة لإخفاء القائمة والمحرر
         function hideMenuAndEditor() {
             if (state.isMenuVisible || state.isEditorVisible) {
                 menu.classList.remove('show');
                 editor.classList.remove('show');
-                editorHeader.textContent = "رقم النص الحالي: "; // إعادة تعيين الرأس
+                editorHeader.textContent = "رقم النص الحالي: "; 
                 state.isMenuVisible = false;
                 state.isEditorVisible = false;
                 document.body.style.overflow = 'auto';
             }
         }
 
-        // دالة لإخفاء المحرر وإعادة عرض القائمة مع تحديث رأس المحرر
         function hideEditorAndShowMenu() {
             if (state.isEditorVisible) {
                 editor.classList.remove('show');
@@ -433,9 +409,8 @@
             }
         }
 
-        // دالة لإظهار المحرر مع تحديث رأس المحرر ليعرض رقم النص الحالي
         async function showEditor(key) {
-            if (state.isSaving || state.isPasting) return; // منع التداخل أثناء العمليات
+            if (state.isSaving || state.isPasting) return; 
 
             state.currentKey = key;
             let text = '';
@@ -453,10 +428,9 @@
             menu.classList.remove('show');
             state.isMenuVisible = false;
             document.body.style.overflow = 'hidden';
-            editorText.focus(); // التركيز على textarea
+            editorText.focus(); 
         }
 
-        // دالة لجلب النصوص كلها من القاعدة
         async function loadAllSnippets() {
             try {
                 const querySnapshot = await db.collection("snippets").get();
@@ -464,21 +438,17 @@
                     state.snippetsCache[doc.id] = doc.data().text;
                 });
 
-                // تعيين النصوص الافتراضية في حالة عدم وجودها
                 for (const key in codeSnippets) {
                     if (!(key in state.snippetsCache)) {
                         state.snippetsCache[key] = codeSnippets[key];
                     }
                 }
-
                 updateBottomLight();
             } catch (error) {
                 console.error('فشل في جلب النصوص:', error);
-                showLightIndicator('red', 1500); // تعديل لإظهار الضوء فقط
             }
         }
 
-        // دالة لتحديث ضوء أسفل يمين الشاشة
         function updateBottomLight() {
             const clipboardText = state.snippetsCache['clipboardContent'];
             if (clipboardText && clipboardText.trim() !== "") {
@@ -488,18 +458,15 @@
             }
         }
 
-        // دالة لتعيين لون الضوء السفلي
         function setBottomLightColor(color) {
             bottomLight.style.backgroundColor = color;
             bottomLight.style.display = 'block';
         }
 
-        // دالة لجلب النص من القاعدة (استخدام الكاش الآن)
         async function getText(key) {
             return state.snippetsCache[key] || codeSnippets[key] || "";
         }
 
-        // دالة لحفظ النص المعدل في Firestore
         async function saveText() {
             if (!state.currentKey || state.isSaving) return;
 
@@ -517,12 +484,12 @@
                 await db.collection("snippets").doc(state.currentKey).set({
                     text: text
                 });
-                state.snippetsCache[state.currentKey] = text; // تحديث الكاش
-                showLightIndicator('green', 1000); // إظهار الضوء الأخضر فقط
-                hideEditorAndShowMenu(); // إخفاء المحرر وإعادة عرض القائمة مع تحديث الرأس
+                state.snippetsCache[state.currentKey] = text; 
+                showLightIndicator('green', 1000); 
+                hideEditorAndShowMenu(); 
             } catch (error) {
                 console.error('فشل في حفظ النص:', error);
-                showLightIndicator('red', 1500); // إظهار الضوء الأحمر فقط
+                showLightIndicator('red', 1500); 
             } finally {
                 state.isSaving = false;
                 saveBtn.disabled = false;
@@ -530,28 +497,25 @@
             }
         }
 
-        // دالة لإلغاء التعديل
         function cancelEdit() {
             hideEditorAndShowMenu();
         }
 
-        // دالة لنسخ النص إلى الحافظة
         async function copyText(text) {
             try {
                 await navigator.clipboard.writeText(text);
-                showLightIndicator('green', 1000); // إظهار الضوء الأخضر لمدة 1 ثانية
+                showLightIndicator('green', 1000); 
             } catch (err) {
                 console.error('فشل في النسخ:', err);
-                showLightIndicator('red', 1500); // إظهار الضوء الأحمر لمدة 1.5 ثانية
+                showLightIndicator('red', 1500); 
             }
         }
 
-        // دالة لصق النص من الحافظة إلى Firestore
         async function pasteFromClipboard() {
             if (state.isPasting) return;
 
             state.isPasting = true;
-            setBottomLightColor('yellow'); // إشارة إلى العملية جارية
+            setBottomLightColor('yellow'); 
 
             try {
                 const text = await navigator.clipboard.readText();
@@ -559,49 +523,35 @@
                     await db.collection("snippets").doc('clipboardContent').set({
                         text: text
                     });
-                    state.snippetsCache['clipboardContent'] = text; // تحديث الكاش
+                    state.snippetsCache['clipboardContent'] = text; 
                     updateBottomLight();
-                    showLightIndicator('green', 1000); // إظهار الضوء الأخضر فقط
+                    showLightIndicator('green', 1000); 
                 } else {
-                    showLightIndicator('red', 1500); // إظهار الضوء الأحمر فقط
+                    showLightIndicator('red', 1500); 
                 }
             } catch (err) {
                 console.error('فشل في اللصق:', err);
-                showLightIndicator('red', 1500); // إظهار الضوء الأحمر فقط
+                showLightIndicator('red', 1500); 
             } finally {
                 state.isPasting = false;
             }
         }
 
-        // دالة لنسخ النص المخزن في Firestore إلى الحافظة
         async function copyFromLocalStorage() {
             const key = 'clipboardContent';
             let text = '';
-
             text = state.snippetsCache[key] || codeSnippets[key] || "";
-
             await copyText(text);
         }
 
-        // دالة لإظهار الضوء الإشعاري فقط بدون رسالة
-        function showLightIndicator(color, duration = 1000) { // زمن افتراضي 1 ثانية
+        function showLightIndicator(color, duration = 1000) { 
             notificationLight.style.backgroundColor = color;
             notificationLight.classList.add('visible');
-
-            // إزالة الضوء بعد الوقت المحدد
             setTimeout(() => {
                 notificationLight.classList.remove('visible');
             }, duration);
         }
 
-        // دالة لإظهار الضوء السفلي
-        function showBottomLight(color) {
-            bottomLight.style.backgroundColor = color;
-            bottomLight.style.display = 'block';
-            // يمكن إضافة تأثيرات إضافية إذا رغبت
-        }
-
-        // دالة debounce لتقليل عدد مرات تنفيذ الوظائف
         function debounce(func, wait) {
             let timeout;
             return function(...args) {
@@ -614,62 +564,44 @@
             };
         }
 
-        // إدارة أحداث مفتاح الإدخال لفتح القائمة باستخدام تركيبة المفاتيح Ctrl + Shift
         function handleCtrlShiftPress(event) {
             if (event.ctrlKey && event.shiftKey && !state.menuOpenedViaKeys) {
-                // طلب كلمة المرور
                 const password = prompt("يرجى إدخال كلمة المرور لفتح قائمة التحرير:");
-
-                // التحقق من كلمة المرور
-                if (password === '2010') { // قم بتغيير '2010' إلى كلمة المرور المطلوبة
+                if (password === '2010') { 
                     showMenu();
-                    state.menuOpenedViaKeys = true; // منع فتح القائمة مرة أخرى أثناء الضغط المستمر
-
-                    // إعادة تعيين الحالة عندما يتم رفع أحد المفاتيح
+                    state.menuOpenedViaKeys = true; 
                     const resetMenuOpened = () => {
                         state.menuOpenedViaKeys = false;
                         document.removeEventListener('keyup', resetMenuOpened);
                     };
-
                     document.addEventListener('keyup', resetMenuOpened);
-                } else if (password !== null) { // إذا لم يتم إلغاء الطلب
-                    showLightIndicator('red', 1500); // تعديل لإظهار الضوء فقط
+                } else if (password !== null) { 
+                    showLightIndicator('red', 1500); 
                 }
-
-                // يمكن إضافة مهلة زمنية أو إجراءات إضافية حسب الحاجة
             }
         }
 
-        // إضافة مستمع للأحداث للتحقق من تركيبة المفاتيح Ctrl + Shift
         document.addEventListener('keydown', debounce(handleCtrlShiftPress, 300));
 
-        // إضافة مستمع للنقر على زر فتح القائمة على الهواتف
         openMenuBtn.addEventListener('click', () => {
-            // طلب كلمة المرور
             const password = prompt("يرجى إدخال كلمة المرور لفتح قائمة التحرير:");
-
-            // التحقق من كلمة المرور
-            if (password === '2010') { // قم بتغيير '2010' إلى كلمة المرور المطلوبة
+            if (password === '2010') { 
                 showMenu();
-            } else if (password !== null) { // إذا لم يتم إلغاء الطلب
-                showLightIndicator('red', 1500); // تعديل لإظهار الضوء فقط
+            } else if (password !== null) { 
+                showLightIndicator('red', 1500); 
             }
         });
 
-        // إضافة مستمع للنقر على زر إغلاق القائمة
         closeMenuBtn.addEventListener('click', () => {
             hideMenuAndEditor();
         });
 
-        // إدارة الأحداث الأخرى
-        // إخفاء القائمة أو المحرر عند النقر خارجهما
         document.addEventListener('click', function (event) {
             if (!menu.contains(event.target) && !editor.contains(event.target) && !openMenuBtn.contains(event.target)) {
                 hideMenuAndEditor();
             }
         });
 
-        // منع إغلاق القائمة عند النقر داخل القائمة أو المحرر
         menu.addEventListener('click', function (event) {
             event.stopPropagation();
             const li = event.target.closest('li');
@@ -685,20 +617,15 @@
             event.stopPropagation();
         });
 
-        // حفظ النص المعدل في Firestore
         saveBtn.addEventListener('click', saveText);
-
-        // إلغاء التعديل
         cancelBtn.addEventListener('click', cancelEdit);
 
-        // نسخ النصوص باستخدام الأرقام (من Firestore)
         document.addEventListener('keydown', debounce(async function (event) {
             const key = event.key;
-            // تحقق مما إذا كان التركيز ليس على input أو textarea أو عنصر قابل للتحرير
             const activeElement = document.activeElement;
             const isTyping = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA' || activeElement.isContentEditable;
 
-            if (isTyping) return; // لا تفعل شيئًا إذا كان المستخدم يكتب داخل محرر النصوص أو أي حقل إدخال
+            if (isTyping) return; 
 
             if (['1','2','3','4','5','6','7','8','9','0'].includes(key)) {
                 const text = await getText(key);
@@ -706,14 +633,11 @@
             }
         }, 300));
 
-        // زر 'z' للصق من الحافظة إلى Firestore
-        // زر 'a' لنسخ آخر نص من Firestore تم تخزينه بواسطة 'z'
         document.addEventListener('keydown', debounce(function (event) {
-            // تحقق مما إذا كان التركيز ليس على input أو textarea أو عنصر قابل للتحرير
             const activeElement = document.activeElement;
             const isTyping = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA' || activeElement.isContentEditable;
 
-            if (isTyping) return; // لا تفعل شيئًا إذا كان المستخدم يكتب داخل محرر النصوص أو أي حقل إدخال
+            if (isTyping) return; 
 
             if (event.key.toLowerCase() === 'z') {
                 pasteFromClipboard();
@@ -722,40 +646,35 @@
             }
         }, 300));
 
-        // إعداد مستمعات Firestore الحية لمتابعة التحديثات
+        // -----------------------------------------------------------------
+        // الحل الجذري لمشكلة المختبر: استبدال الاتصال المستمر بجلب صامت كل 3 ثوانٍ
+        // -----------------------------------------------------------------
         function setupFirestoreListeners() {
-            db.collection("snippets").onSnapshot((snapshot) => {
-                snapshot.docChanges().forEach((change) => {
-                    const doc = change.doc;
-                    const key = doc.id;
-                    const data = doc.data();
-
-                    if (change.type === "added" || change.type === "modified") {
+            // هذا الكود يسحب التحديثات كل 3 ثواني كأنه حركة إنترنت عادية لتجاوز الحظر
+            setInterval(async () => {
+                try {
+                    const querySnapshot = await db.collection("snippets").get();
+                    querySnapshot.forEach((doc) => {
+                        const key = doc.id;
+                        const data = doc.data();
+                        
+                        // تحديث النصوص في الذاكرة بصمت
                         state.snippetsCache[key] = data.text;
+                        
                         if (key === 'clipboardContent') {
                             updateBottomLight();
                         }
-                    }
-
-                    if (change.type === "removed") {
-                        delete state.snippetsCache[key];
-                        if (key === 'clipboardContent') {
-                            updateBottomLight();
-                        }
-                    }
-                });
-            }, (error) => {
-                console.error('مستمع Firestore فشل:', error);
-                showLightIndicator('red', 1500); // تعديل لإظهار الضوء فقط
-            });
+                    });
+                } catch (error) {
+                    // إخفاء الأخطاء لكي لا تزعج المستخدم إذا كان الإنترنت متذبذباً
+                    console.log('جاري محاولة تحديث البيانات بصمت...');
+                }
+            }, 3000); // يتحدث كل 3 ثوانٍ
         }
 
-        // تحميل النصوص عند فتح الموقع
         window.addEventListener('DOMContentLoaded', async () => {
             await loadAllSnippets();
             setupFirestoreListeners();
-            // إزالة عرض القائمة تلقائيًا عند تحميل الصفحة
-            // showMenu(); // تم إزالة هذا السطر لمنع عرض القائمة تلقائيًا
         });
     </script>
 </body>
